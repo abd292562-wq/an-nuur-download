@@ -1,0 +1,33 @@
+# Laan `release/<nooca>` oo wadata APK-yada → GitHub Release. Fayl aan saxeexa
+# rasmiga ah lahayn lama daabaco.
+name: Release
+on:
+  push:
+    branches: ['release/**']
+permissions:
+  contents: write
+env:
+  CERT: 1a99934762072380e07424b7d18d9648687dd425c15a333e60e22c778eef9006
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          V="${BRANCH#release/}"
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          for f in An-Nuur-Online-arm64.apk An-Nuur-Online-arm.apk; do
+            "$SIGNER" verify --print-certs "$f" | tee certs.txt
+            grep -q "certificate SHA-256 digest: $CERT" certs.txt
+            "$AAPT" dump badging "$f" > badging.txt; grep "^package" badging.txt
+            grep -q "name='com.annuuronline.an_nuur_online'.*versionName='$V'" badging.txt
+          done
+          gh release create "v$V" An-Nuur-Online-arm64.apk An-Nuur-Online-arm.apk --target main --latest \
+            --title "An-Nuur Online $V" \
+            --notes "An-Nuur-Online-arm64.apk: taleefannada casriga ah. An-Nuur-Online-arm.apk: kuwa duugga ah."
