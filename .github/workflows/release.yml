@@ -22,12 +22,14 @@ jobs:
           V="${BRANCH#release/}"
           SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
-          for f in An-Nuur-Online-arm64.apk An-Nuur-Online-arm.apk; do
+          for f in An-Nuur-Online.apk An-Nuur-Online-arm64.apk; do
             "$SIGNER" verify --print-certs "$f" | tee certs.txt
             grep -q "certificate SHA-256 digest: $CERT" certs.txt
             "$AAPT" dump badging "$f" > badging.txt; grep "^package" badging.txt
             grep -q "name='com.annuuronline.an_nuur_online'.*versionName='$V'" badging.txt
           done
-          gh release create "v$V" An-Nuur-Online-arm64.apk An-Nuur-Online-arm.apk --target main --latest \
+          # Taleefan kasta: 32 iyo 64-bit labadaba.
+          for lib in arm64-v8a armeabi-v7a; do unzip -l An-Nuur-Online.apk | grep -q "lib/$lib/libapp.so"; done
+          gh release create "v$V" An-Nuur-Online.apk An-Nuur-Online-arm64.apk --target main --latest \
             --title "An-Nuur Online $V" \
-            --notes "An-Nuur-Online-arm64.apk: taleefannada casriga ah. An-Nuur-Online-arm.apk: kuwa duugga ah."
+            --notes "An-Nuur-Online.apk: taleefan kasta. An-Nuur-Online-arm64.apk: ka yar, taleefannada cusub oo keliya."
